@@ -2,8 +2,8 @@ import { useEffect } from 'react'
 import { initSmoothScroll } from './lib/smoothScroll'
 import SpaceBackground from './space/SpaceBackground'
 import Hero from './hero/Hero'
+import { CVSections } from './sections'
 
-// <CVSections /> (src/sections) sẽ được thêm sau <Hero /> khi PR các section CV vào main.
 export default function App() {
   useEffect(() => initSmoothScroll(), [])
 
@@ -12,6 +12,7 @@ export default function App() {
       <SpaceBackground />
       <main className="app-content">
         <Hero />
+        <CVSections />
       </main>
     </>
   )
