@@ -191,7 +191,7 @@ void main() {
   col += trans * vec3(1.0, 0.7, 0.4) * ring * (captured ? 0.0 : 0.35);
 
   // làm tối dần khi cuộn xuống để chữ ở các section dễ đọc
-  col *= mix(1.0, 0.45, uScroll);
+  col *= mix(1.0, 0.3, uScroll);
 
   // tone map (ACES xấp xỉ) + vignette + hạt nhiễu
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
