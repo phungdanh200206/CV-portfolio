@@ -28,7 +28,12 @@ export type Waypoint = {
 
 export type Stat = { value: number; decimals: number; suffix: string; label: string }
 export type CV = {
-  hero: { eyebrow: string; nameLines: string[]; title: string; role: string; scrollCue: string }
+  hero: {
+    eyebrow: string
+    nameLines: string[]
+    /** chỉ số dòng tên được tô gradient vàng (tên gọi Danh) */
+    nameAccent: number
+    title: string; role: string; scrollCue: string }
   profile: {
     name: string
     shortName: string
@@ -65,18 +70,19 @@ const LINKS = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/danhphungthe' },
   { label: 'GitHub', href: 'https://github.com/phungdanh200206' },
 ]
-const NAME_LINES = ['Phùng Thế', 'Danh']
 
 const en: CV = {
   hero: {
     eyebrow: 'Van Lang University · Year 3',
-    nameLines: NAME_LINES,
+    // EN: tên không dấu, tên gọi đứng trước họ
+    nameLines: ['Danh', 'Phung The'],
+    nameAccent: 0,
     title: 'Fintech Student',
     role: 'Data Analyst Intern · Fintech & Digital Finance',
     scrollCue: 'Scroll to explore',
   },
   profile: {
-    name: 'Phùng Thế Danh',
+    name: 'Danh Phung The',
     shortName: 'Danh',
     role: 'Data Analyst Intern — Fintech & Digital Finance',
     availability: 'Available from early 2027',
@@ -234,7 +240,8 @@ const en: CV = {
 const vi: CV = {
   hero: {
     eyebrow: 'Đại học Văn Lang · Năm 3',
-    nameLines: NAME_LINES,
+    nameLines: ['Phùng Thế', 'Danh'],
+    nameAccent: 1,
     title: 'Sinh viên Fintech',
     role: 'Thực tập sinh Data Analyst · Fintech & Tài chính số',
     scrollCue: 'Cuộn để khám phá',

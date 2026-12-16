@@ -59,7 +59,7 @@
   animation: hero-letter 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
   will-change: transform, opacity, filter;
 }
-.hero__line:last-child .hero__char {
+.hero__line--accent .hero__char {
   /* dòng tên chính có ánh vàng của đĩa bồi tụ */
   background: linear-gradient(100deg, #fff 10%, var(--accent) 60%, #ff8a4c 100%);
   -webkit-background-clip: text;
@@ -68,7 +68,7 @@
   /* chữ tô gradient trong suốt: bóng sẽ lộ qua nét chữ, nên tắt */
   text-shadow: none !important;
 }
-.hero__line:last-child {
+.hero__line--accent {
   filter: drop-shadow(0 2px 18px rgba(2, 3, 10, 0.55));
 }
 

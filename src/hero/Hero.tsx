@@ -12,7 +12,7 @@ const LETTER_START = 0.5; // giây trước khi chữ đầu tiên hiện
 const LETTER_STEP = 0.07; // giây giữa hai chữ
 
 export default function Hero() {
-  const { eyebrow, nameLines, title, role, scrollCue } = useCV().hero;
+  const { eyebrow, nameLines, nameAccent, title, role, scrollCue } = useCV().hero;
 
   // chỉ số bắt đầu của mỗi dòng tên, để độ trễ chạy liền mạch qua các dòng
   const lineStarts = nameLines.map((_, n) => graphemes(nameLines.slice(0, n).join('')).length);
@@ -29,7 +29,7 @@ export default function Hero() {
 
         <h1 className="hero__name" aria-hidden="true">
           {nameLines.map((line, n) => (
-            <span className="hero__line" key={line}>
+            <span className={`hero__line${n === nameAccent ? ' hero__line--accent' : ''}`} key={line}>
               {graphemes(line).map((ch, k) => {
                 const delay = LETTER_START + (lineStarts[n] + k) * LETTER_STEP;
                 return (
