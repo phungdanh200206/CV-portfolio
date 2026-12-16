@@ -1,16 +1,17 @@
 import { useRef, useState, type CSSProperties } from 'react'
-import { skillOrbits } from '../data/cv'
+import { useCV } from '../i18n/useCV'
 import { SectionHeader } from './SectionHeader'
 import { gsap, MQ, useGSAP } from './motion'
 
-// Vòng ít kỹ năng nằm trong, vòng nhiều kỹ năng nằm ngoài để nhãn không chồng nhau
-const rings = [...skillOrbits].sort((a, b) => a.skills.length - b.skills.length)
 const RADII = [0.36, 0.62, 0.9] // tỉ lệ so với bán kính khung
 const PERIODS = [38, 56, 80] // giây / vòng
 
 export function Skills() {
   const root = useRef<HTMLElement>(null)
   const [focus, setFocus] = useState<string | null>(null)
+  const { skillOrbits, ui } = useCV()
+  // Vòng ít kỹ năng nằm trong, vòng nhiều kỹ năng nằm ngoài để nhãn không chồng nhau
+  const rings = [...skillOrbits].sort((a, b) => a.skills.length - b.skills.length)
 
   useGSAP(
     () => {
@@ -39,7 +40,7 @@ export function Skills() {
 
   return (
     <section className="cv-section skills" id="skills" ref={root} aria-labelledby="skills-title">
-      <SectionHeader index="02" kicker="Planetary system" title="Skills in orbit" id="skills-title" />
+      <SectionHeader index="02" {...ui.heads.skills} id="skills-title" />
 
       <div className={`orbit-stage${focus ? ' has-focus' : ''}`} aria-hidden="true">
         <div className="orbit-plane">

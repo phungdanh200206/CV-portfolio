@@ -1,4 +1,4 @@
-import { heroContent } from './heroContent';
+import { useCV } from '../i18n/useCV';
 import './hero.css';
 
 // Tách chuỗi thành từng ký tự hiển thị (an toàn với dấu tiếng Việt).
@@ -12,7 +12,7 @@ const LETTER_START = 0.5; // giây trước khi chữ đầu tiên hiện
 const LETTER_STEP = 0.07; // giây giữa hai chữ
 
 export default function Hero() {
-  const { eyebrow, nameLines, title, role, scrollCue } = heroContent;
+  const { eyebrow, nameLines, title, role, scrollCue } = useCV().hero;
 
   // chỉ số bắt đầu của mỗi dòng tên, để độ trễ chạy liền mạch qua các dòng
   const lineStarts = nameLines.map((_, n) => graphemes(nameLines.slice(0, n).join('')).length);

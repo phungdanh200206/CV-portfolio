@@ -1,11 +1,12 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { contact, profile } from '../data/cv'
+import { useCV } from '../i18n/useCV'
 import { gsap, MQ, useGSAP } from './motion'
 
 export function Contact() {
   const root = useRef<HTMLElement>(null)
   const btn = useRef<HTMLAnchorElement>(null)
   const [copied, setCopied] = useState(false)
+  const { contact, profile, ui } = useCV()
 
   useGSAP(
     () => {
@@ -69,7 +70,7 @@ export function Contact() {
         <p className="sec-kicker">
           <span className="sec-index">05</span>
           <span className="sec-line" aria-hidden />
-          Transmission · Contact
+          {ui.heads.contact.kicker}
         </p>
         <h2 className="contact-headline" id="contact-title" aria-label={contact.headline}>
           {contact.headline.split(' ').map((word, wi) => (
@@ -97,7 +98,7 @@ export function Contact() {
             {contact.email}
           </a>
           <button className="btn-ghost" onClick={copy} aria-live="polite">
-            {copied ? 'Copied ✓' : 'Copy email'}
+            {copied ? ui.copied : ui.copy}
           </button>
         </div>
         <ul className="contact-links">

@@ -1,0 +1,57 @@
+.lang {
+  position: fixed;
+  top: clamp(0.9rem, 2.2vh, 1.4rem);
+  right: 3.4rem;
+  z-index: 45;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 232, 223, 0.16);
+  background: rgba(8, 10, 20, 0.55);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+.lang button {
+  position: relative;
+  z-index: 1;
+  min-width: 2.6rem;
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  background: none;
+  color: var(--ink-dim);
+  font: 500 0.7rem/1 var(--font-mono);
+  letter-spacing: 0.18em;
+  cursor: pointer;
+  transition: color 0.35s;
+}
+.lang button[aria-pressed='true'] { color: #0a0b12; }
+.lang button:not([aria-pressed='true']):hover { color: var(--ink); }
+.lang button:focus-visible { outline: 1px solid var(--accent-cool); outline-offset: 2px; border-radius: 999px; }
+
+/* "Hành tinh" trượt giữa hai lựa chọn, có vành sáng như đĩa bồi tụ */
+.lang-orb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: radial-gradient(120% 140% at 30% 20%, #fff3dc, var(--accent) 55%, #c9773a);
+  box-shadow: 0 0 14px color-mix(in oklab, var(--accent) 55%, transparent), 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
+  transition: translate 0.55s var(--ease-out), background 0.55s;
+}
+.lang--vi .lang-orb {
+  translate: 100% 0;
+  background: radial-gradient(120% 140% at 30% 20%, #e6f1ff, var(--accent-cool) 55%, #3f6fc4);
+  box-shadow: 0 0 14px color-mix(in oklab, var(--accent-cool) 55%, transparent), 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
+}
+
+@media (max-width: 699px) {
+  .lang { right: 2rem; top: 0.8rem; }
+  .lang button { min-width: 2.3rem; padding: 0.4rem 0.55rem; }
+}
+
+/* Chuyển ngôn ngữ: nội dung mờ đi rồi hiện lại */
+.app-content { transition: opacity 0.26s ease, filter 0.26s ease; }
+html.lang-fade .app-content { opacity: 0; filter: blur(6px); }

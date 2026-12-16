@@ -1,11 +1,12 @@
 import { useRef, type CSSProperties, type PointerEvent } from 'react'
-import { projects, type Project } from '../data/cv'
+import type { Project } from '../data/cv'
+import { useCV } from '../i18n/useCV'
 import { SectionHeader } from './SectionHeader'
 import { gsap, MQ, useGSAP } from './motion'
 
 const MAX_TILT = 10 // độ
 
-function TiltCard({ p, i }: { p: Project; i: number }) {
+function TiltCard({ p, i, tools }: { p: Project; i: number; tools: string }) {
   const card = useRef<HTMLElement>(null)
 
   // Nghiêng chỉ bật khi có chuột thật và người dùng không tắt chuyển động
@@ -59,7 +60,7 @@ function TiltCard({ p, i }: { p: Project; i: number }) {
             <li key={bi}>{b}</li>
           ))}
         </ul>
-        <ul className="chips card-layer card-stack" aria-label="Tools">
+        <ul className="chips card-layer card-stack" aria-label={tools}>
           {p.stack.map((s) => (
             <li key={s}>{s}</li>
           ))}
@@ -80,6 +81,7 @@ function TiltCard({ p, i }: { p: Project; i: number }) {
 
 export function Projects() {
   const root = useRef<HTMLElement>(null)
+  const { projects, ui } = useCV()
 
   useGSAP(
     () => {
@@ -117,10 +119,10 @@ export function Projects() {
 
   return (
     <section className="cv-section projects" id="projects" ref={root} aria-labelledby="projects-title">
-      <SectionHeader index="03" kicker="Mission files" title="Fintech projects" id="projects-title" />
+      <SectionHeader index="03" {...ui.heads.projects} id="projects-title" />
       <div className="project-grid">
         {projects.map((p, i) => (
-          <TiltCard key={p.title} p={p} i={i} />
+          <TiltCard key={p.title} p={p} i={i} tools={ui.tools} />
         ))}
       </div>
     </section>

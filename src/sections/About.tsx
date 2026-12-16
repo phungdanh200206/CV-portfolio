@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { profile } from '../data/cv'
+import { useCV } from '../i18n/useCV'
 import { SectionHeader } from './SectionHeader'
 import { gsap, MQ, useGSAP } from './motion'
 
@@ -17,6 +17,7 @@ function Words({ text }: { text: string }) {
 
 export function About() {
   const root = useRef<HTMLElement>(null)
+  const { profile, ui } = useCV()
 
   useGSAP(
     () => {
@@ -61,7 +62,7 @@ export function About() {
 
   return (
     <section className="cv-section about" id="about" ref={root} aria-labelledby="about-title">
-      <SectionHeader index="01" kicker="Launch pad" title="About me" id="about-title" />
+      <SectionHeader index="01" {...ui.heads.about} id="about-title" />
       <div className="about-grid">
         <div className="about-text">
           {profile.about.map((p, i) => (
@@ -85,13 +86,13 @@ export function About() {
             ))}
           </dl>
           <div className="about-meta">
-            <p className="meta-label">Languages</p>
+            <p className="meta-label">{ui.languages}</p>
             <ul className="chips">
               {profile.languages.map((l) => (
                 <li key={l}>{l}</li>
               ))}
             </ul>
-            <p className="meta-label">Certifications</p>
+            <p className="meta-label">{ui.certifications}</p>
             <ul className="chips">
               {profile.certifications.map((c) => (
                 <li key={c}>{c}</li>
