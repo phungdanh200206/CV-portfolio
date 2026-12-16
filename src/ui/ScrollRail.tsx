@@ -14,6 +14,7 @@ const STOPS = [
   { id: 'skills', color: '#7fb4ff' },
   { id: 'projects', color: '#c79bff' },
   { id: 'experience', color: '#ff8f6b' },
+  { id: 'certs', color: '#ffd76b' },
   { id: 'contact', color: '#8ff0c8' },
 ] as const
 type StopId = (typeof STOPS)[number]['id']

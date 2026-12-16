@@ -4,11 +4,12 @@ import { About } from './About'
 import { Skills } from './Skills'
 import { Projects } from './Projects'
 import { Experience } from './Experience'
+import { Certificates } from './Certificates'
 import { Contact } from './Contact'
 import { gsap, ScrollTrigger, useGSAP } from './motion'
 import { useCV } from '../i18n/useCV'
 
-const STOPS = ['about', 'skills', 'projects', 'experience', 'contact'] as const
+const STOPS = ['about', 'skills', 'projects', 'experience', 'certs', 'contact'] as const
 
 /** Toàn bộ phần CV sau Hero. App chỉ cần render <CVSections />. */
 export function CVSections() {
@@ -71,6 +72,7 @@ export function CVSections() {
       <Skills />
       <Projects />
       <Experience />
+      <Certificates />
       <Contact />
     </div>
   )

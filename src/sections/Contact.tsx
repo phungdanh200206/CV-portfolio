@@ -68,7 +68,7 @@ export function Contact() {
 
       <header className="sec-head">
         <p className="sec-kicker">
-          <span className="sec-index">05</span>
+          <span className="sec-index">06</span>
           <span className="sec-line" aria-hidden />
           {ui.heads.contact.kicker}
         </p>
