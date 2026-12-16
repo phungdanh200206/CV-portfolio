@@ -70,7 +70,7 @@ function CertCard({
       >
         <span className="cert-glare" aria-hidden />
         <span className="cert-screen">
-          <img src={img(c.image, true)} alt="" loading="lazy" decoding="async" />
+          <img src={img(c.image, true)} alt="" decoding="async" draggable={false} />
           <span className="cert-scan" aria-hidden />
         </span>
         <span className="cert-meta">
