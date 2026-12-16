@@ -92,7 +92,6 @@ export type CV = {
 const EMAIL = 'phungdanh200602@gmail.com'
 const LINKS = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/danhphungthe' },
-  { label: 'GitHub', href: 'https://github.com/phungdanh200206' },
 ]
 
 const en: CV = {
