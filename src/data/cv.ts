@@ -26,6 +26,19 @@ export type Waypoint = {
   kind: 'work' | 'education' | 'project' | 'award' | 'next'
 }
 
+/** Chứng chỉ prop firm. `image` là tên file trong src/assets/certs (không có đuôi). */
+export type PropCert = {
+  image: string
+  firm: string
+  title: string
+  account: string
+  market: 'forex' | 'futures'
+  /** ISO yyyy-mm-dd, dùng để xếp lên dòng thời gian */
+  date: string
+  dateLabel: string
+  note?: string
+}
+
 export type Stat = { value: number; decimals: number; suffix: string; label: string }
 export type CV = {
   hero: {
@@ -48,10 +61,11 @@ export type CV = {
   skillOrbits: SkillOrbit[]
   projects: Project[]
   waypoints: Waypoint[]
+  propCerts: PropCert[]
   contact: { email: string; headline: string; note: string; links: { label: string; href: string }[] }
   ui: {
-    nav: { top: string; about: string; skills: string; projects: string; experience: string; contact: string }
-    heads: Record<'about' | 'skills' | 'projects' | 'experience' | 'contact', { kicker: string; title: string }>
+    nav: { top: string; about: string; skills: string; projects: string; experience: string; certs: string; contact: string }
+    heads: Record<'about' | 'skills' | 'projects' | 'experience' | 'certs' | 'contact', { kicker: string; title: string }>
     languages: string
     certifications: string
     tools: string
@@ -62,6 +76,16 @@ export type CV = {
     timelineAria: string
     scrollAria: string
     langAria: string
+    certs: {
+      stats: { certs: string; firms: string; markets: string; largest: string }
+      markets: Record<PropCert['market'], string>
+      timelineAria: string
+      open: string
+      close: string
+      prev: string
+      next: string
+      disclaimer: string
+    }
   }
 }
 
@@ -96,7 +120,7 @@ const en: CV = {
       { value: 3.2, decimals: 1, suffix: ' / 4.0', label: 'GPA' },
       { value: 2, decimals: 0, suffix: '×', label: 'Merit scholarship' },
       { value: 4, decimals: 0, suffix: '+ yrs', label: 'Market analysis' },
-      { value: 5, decimals: 0, suffix: '+', label: 'Prop-firm evaluations passed' },
+      { value: 8, decimals: 0, suffix: '', label: 'Prop-firm certificates' },
     ],
     languages: ['Vietnamese (native)', 'English (Aptis B2)'],
     certifications: ['Microsoft Office Specialist (Word, Excel, PowerPoint)', 'Google AI Essentials'],
@@ -178,10 +202,10 @@ const en: CV = {
     },
     {
       kind: 'work',
-      period: 'Late 2025',
+      period: '2025 — 2026',
       title: 'Prop-Firm Trading Evaluations',
-      org: 'Topstep · Lucid · The5ers',
-      summary: 'Passed 5+ evaluations following strict drawdown limits and position-sizing rules.',
+      org: 'The5ers · SLF · Lucid · Topstep · YRM · GFT',
+      summary: 'Earned 8 funded-trader certificates across 6 firms, following strict drawdown limits and position-sizing rules.',
       highlights: ['Risk discipline under real rules'],
     },
     {
@@ -209,6 +233,16 @@ const en: CV = {
       highlights: ['Open to offers'],
     },
   ],
+  propCerts: [
+    { image: 'the5ers-2025-02', firm: 'The5ers', title: 'Officially Funded Trader', account: 'High Stakes · $5K', market: 'forex', date: '2025-02-04', dateLabel: 'Feb 2025' },
+    { image: 'slf-2025-10', firm: 'Sure Leverage Funding', title: 'Phase challenges passed', account: 'Evaluation', market: 'forex', date: '2025-10-24', dateLabel: 'Oct 2025' },
+    { image: 'slf-2026-02', firm: 'Sure Leverage Funding', title: 'Officially Funded Trader', account: 'Funded account', market: 'forex', date: '2026-02-26', dateLabel: 'Feb 2026' },
+    { image: 'the5ers-2026-04', firm: 'The5ers', title: 'Officially Funded Trader', account: 'High Stakes · $2.5K', market: 'forex', date: '2026-04-08', dateLabel: 'Apr 2026' },
+    { image: 'lucid-2026-05', firm: 'Lucid Trading', title: 'Funded account · Evaluation completed', account: 'LucidFlex · $50K', market: 'futures', date: '2026-05-21', dateLabel: 'May 2026', note: 'Issued under my trading username THD_ANH' },
+    { image: 'yrm-2026-06', firm: 'YRM Prop', title: 'Certified Funded Trader', account: '$25K', market: 'forex', date: '2026-06-12', dateLabel: 'Jun 2026' },
+    { image: 'topstep-2026-06', firm: 'Topstep', title: 'Certified Funded Trader · Trading Combine passed', account: 'Express Funded', market: 'futures', date: '2026-06-15', dateLabel: 'Jun 2026' },
+    { image: 'gft-2026-10', firm: 'GFT', title: 'Challenge completed', account: '$5K Challenge', market: 'forex', date: '2026-10-01', dateLabel: 'Oct 2026' },
+  ],
   contact: {
     email: EMAIL,
     headline: 'Open a channel',
@@ -216,12 +250,13 @@ const en: CV = {
     links: LINKS,
   },
   ui: {
-    nav: { top: 'Launch', about: 'About', skills: 'Skills', projects: 'Projects', experience: 'Journey', contact: 'Contact' },
+    nav: { top: 'Launch', about: 'About', skills: 'Skills', projects: 'Projects', experience: 'Journey', certs: 'Certificates', contact: 'Contact' },
     heads: {
       about: { kicker: 'Launch pad', title: 'About me' },
       skills: { kicker: 'Planetary system', title: 'Skills in orbit' },
       projects: { kicker: 'Mission files', title: 'Fintech projects' },
       experience: { kicker: 'Through the wormhole', title: 'Experience & journey' },
+      certs: { kicker: 'Flight records', title: 'Prop-firm certificates' },
       contact: { kicker: 'Transmission · Contact', title: '' },
     },
     languages: 'Languages',
@@ -234,6 +269,17 @@ const en: CV = {
     timelineAria: 'Journey timeline',
     scrollAria: 'Page position',
     langAria: 'Language',
+    certs: {
+      stats: { certs: 'Certificates', firms: 'Prop firms', markets: 'Markets · Forex & US futures', largest: 'Largest account' },
+      markets: { forex: 'Forex', futures: 'Futures' },
+      timelineAria: 'Certificate timeline',
+      open: 'View certificate',
+      close: 'Close',
+      prev: 'Previous',
+      next: 'Next',
+      disclaimer:
+        'Each certificate confirms an evaluation passed under that firm’s drawdown and position-sizing rules. They are issued by the firms, not professional licences.',
+    },
   },
 }
 
@@ -261,7 +307,7 @@ const vi: CV = {
       { value: 3.2, decimals: 1, suffix: ' / 4.0', label: 'GPA' },
       { value: 2, decimals: 0, suffix: '×', label: 'Học bổng khuyến khích' },
       { value: 4, decimals: 0, suffix: '+ năm', label: 'Phân tích thị trường' },
-      { value: 5, decimals: 0, suffix: '+', label: 'Vòng đánh giá prop firm đã vượt qua' },
+      { value: 8, decimals: 0, suffix: '', label: 'Chứng chỉ prop firm' },
     ],
     languages: ['Tiếng Việt (bản ngữ)', 'Tiếng Anh (Aptis B2)'],
     certifications: ['Microsoft Office Specialist (Word, Excel, PowerPoint)', 'Google AI Essentials'],
@@ -328,9 +374,9 @@ const vi: CV = {
     },
     {
       ...en.waypoints[3],
-      period: 'Cuối 2025',
+      period: '2025 — 2026',
       title: 'Vượt qua các vòng đánh giá prop firm',
-      summary: 'Vượt qua hơn 5 vòng đánh giá với giới hạn sụt giảm vốn và quy tắc khối lượng lệnh nghiêm ngặt.',
+      summary: 'Đạt 8 chứng chỉ funded trader tại 6 quỹ, tuân thủ giới hạn sụt giảm vốn và quy tắc khối lượng lệnh nghiêm ngặt.',
       highlights: ['Kỷ luật rủi ro theo luật thật'],
     },
     {
@@ -353,6 +399,20 @@ const vi: CV = {
       highlights: ['Sẵn sàng nhận lời mời'],
     },
   ],
+  propCerts: en.propCerts.map((c) => ({
+    ...c,
+    title: {
+      'Officially Funded Trader': 'Trader được cấp vốn chính thức',
+      'Phase challenges passed': 'Vượt qua các vòng thử thách',
+      'Funded account · Evaluation completed': 'Tài khoản cấp vốn · Hoàn thành đánh giá',
+      'Certified Funded Trader': 'Trader được cấp vốn',
+      'Certified Funded Trader · Trading Combine passed': 'Trader được cấp vốn · Vượt qua Trading Combine',
+      'Challenge completed': 'Hoàn thành thử thách',
+    }[c.title] ?? c.title,
+    account: c.account.replace('Evaluation', 'Vòng đánh giá').replace('Funded account', 'Tài khoản cấp vốn').replace('Challenge', 'Thử thách'),
+    dateLabel: `Th${Number(c.date.slice(5, 7))}/${c.date.slice(0, 4)}`,
+    note: c.note && 'Cấp theo tên tài khoản giao dịch THD_ANH',
+  })),
   contact: {
     email: EMAIL,
     headline: 'Mở kênh liên lạc',
@@ -360,12 +420,13 @@ const vi: CV = {
     links: LINKS,
   },
   ui: {
-    nav: { top: 'Khởi hành', about: 'Giới thiệu', skills: 'Kỹ năng', projects: 'Dự án', experience: 'Hành trình', contact: 'Liên hệ' },
+    nav: { top: 'Khởi hành', about: 'Giới thiệu', skills: 'Kỹ năng', projects: 'Dự án', experience: 'Hành trình', certs: 'Chứng chỉ', contact: 'Liên hệ' },
     heads: {
       about: { kicker: 'Bệ phóng', title: 'Về tôi' },
       skills: { kicker: 'Hệ hành tinh', title: 'Kỹ năng trên quỹ đạo' },
       projects: { kicker: 'Hồ sơ nhiệm vụ', title: 'Dự án Fintech' },
       experience: { kicker: 'Xuyên qua hố giun', title: 'Kinh nghiệm & hành trình' },
+      certs: { kicker: 'Nhật ký bay', title: 'Chứng chỉ quỹ prop firm' },
       contact: { kicker: 'Truyền tín hiệu · Liên hệ', title: '' },
     },
     languages: 'Ngôn ngữ',
@@ -378,6 +439,17 @@ const vi: CV = {
     timelineAria: 'Dòng thời gian hành trình',
     scrollAria: 'Vị trí trên trang',
     langAria: 'Ngôn ngữ',
+    certs: {
+      stats: { certs: 'Chứng chỉ', firms: 'Quỹ prop', markets: 'Thị trường · Forex & HĐTL chỉ số Mỹ', largest: 'Tài khoản lớn nhất' },
+      markets: { forex: 'Forex', futures: 'Futures' },
+      timelineAria: 'Dòng thời gian chứng chỉ',
+      open: 'Xem chứng chỉ',
+      close: 'Đóng',
+      prev: 'Trước',
+      next: 'Sau',
+      disclaimer:
+        'Mỗi chứng chỉ xác nhận một vòng đánh giá đã vượt qua theo giới hạn sụt giảm vốn và quy tắc khối lượng lệnh của từng quỹ. Chứng chỉ do quỹ cấp, không phải giấy phép hành nghề.',
+    },
   },
 }
 
