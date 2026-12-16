@@ -672,18 +672,18 @@
 /* dải lướt ngang */
 .cert-rail { position: relative; margin: 0 calc(-1 * clamp(1.25rem, 6vw, 6rem)); perspective: 1400px; }
 .cert-track {
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
+  overflow: hidden;
+  touch-action: pan-y;
   padding: 1.5rem clamp(1.25rem, 6vw, 6rem) 2rem;
   -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   cursor: grab;
-  overscroll-behavior-x: contain;
 }
+.cert-fly { transform-style: preserve-3d; }
 .cert-track::-webkit-scrollbar { display: none; }
 .cert-track.is-dragging { cursor: grabbing; user-select: none; }
 .cert-track.is-dragging .cert-card { pointer-events: none; }
+.cert-track .cert-card { cursor: pointer; }
 .cert-strip {
   list-style: none;
   margin: 0;
@@ -691,6 +691,8 @@
   display: flex;
   gap: clamp(0.9rem, 1.6vw, 1.4rem);
   width: max-content;
+  position: relative;
+  will-change: transform;
   transform-style: preserve-3d;
 }
 .cert-cell { flex: none; width: clamp(240px, 23vw, 320px); transform-style: preserve-3d; }

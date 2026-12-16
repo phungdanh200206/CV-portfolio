@@ -121,151 +121,199 @@ export function Certificates() {
   }, [])
 
   // ---- Dải lướt ngang tự trôi ----
+  // Dải di chuyển bằng transform (không dùng scrollLeft) để trôi mượt từng phần nhỏ của pixel.
+  // Rê chuột vào: tốc độ giảm êm về 0. Đưa chuột ra: tăng êm lại ngay.
   const track = useRef<HTMLDivElement>(null)
+  const strip = useRef<HTMLOListElement>(null)
   const [centre, setCentre] = useState(0)
-  const pauseRef = useRef({ hover: false, hold: false, focus: false, until: 0, visible: false })
-  const dialogOpen = open !== null
+  const ctl = useRef({ x: 0, nudge: (_d: number) => {}, goTo: (_i: number) => {} })
 
   useEffect(() => {
     const t = track.current
-    if (!t) return
-    const p = pauseRef.current
+    const st = strip.current
+    if (!t || !st) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const SPEED = 28 // px mỗi giây
-    const loopLen = () => {
-      const items = t.querySelectorAll<HTMLElement>('.cert-cell')
-      return items.length > certs.length ? items[certs.length].offsetLeft - items[0].offsetLeft : t.scrollWidth
-    }
-    let pos = t.scrollLeft
-    let last = performance.now()
-    let frame = 0
-    let raf = 0
-    let lastCentre = -1
+    const SPEED = 32 // px mỗi giây
+    const s = { x: 0, vel: 0, fling: 0, hover: false, focus: false, drag: false, tween: false, visible: false, holdUntil: 0 }
 
-    const wrap = () => {
-      const L = loopLen()
-      if (t.scrollLeft >= L) t.scrollLeft -= L
-      else if (t.scrollLeft <= 0 && L > 0) t.scrollLeft += L
+    // Đo một lần (và khi đổi kích thước) thay vì đọc layout mỗi khung hình
+    let loop = 1
+    let centres: number[] = []
+    let padLeft = 0
+    const measure = () => {
+      const cells = st.querySelectorAll<HTMLElement>('.cert-cell')
+      loop = Math.max(1, cells[certs.length].offsetLeft - cells[0].offsetLeft)
+      centres = [...cells].slice(0, certs.length).map((el) => el.offsetLeft + el.offsetWidth / 2)
+      padLeft = parseFloat(getComputedStyle(t).paddingLeft) || 0
     }
-    const onScroll = () => {
-      wrap()
-      pos = t.scrollLeft
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(t)
+
+    const wrap = (x: number) => ((x % loop) + loop) % loop
+    let lastCentre = -1
+    const render = () => {
+      st.style.transform = `translate3d(${-s.x}px,0,0)`
+      const mid = s.x + t.clientWidth / 2 - padLeft
+      let best = 0
+      let bestD = Infinity
+      centres.forEach((c, i) => {
+        const d = Math.min(Math.abs(c - mid), Math.abs(c + loop - mid))
+        if (d < bestD) {
+          bestD = d
+          best = i
+        }
+      })
+      if (best !== lastCentre) setCentre((lastCentre = best))
     }
+
+    let last = performance.now()
     const tick = (now: number) => {
-      const dt = Math.min(64, now - last)
+      const dt = Math.min(0.05, (now - last) / 1000)
       last = now
-      const paused = p.hover || p.hold || p.focus || now < p.until || !p.visible || reduce.matches || dialog.current?.open
-      if (!paused) {
-        pos += (SPEED * dt) / 1000
-        const L = loopLen()
-        if (pos >= L) pos -= L
-        t.scrollLeft = pos
-      }
-      // thẻ đang ở giữa dải -> sáng điểm tương ứng trên dòng thời gian
-      if (++frame % 12 === 0) {
-        const mid = t.scrollLeft + t.clientWidth / 2
-        let best = 0
-        let bestD = Infinity
-        t.querySelectorAll<HTMLElement>('.cert-cell').forEach((el) => {
-          const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid)
-          if (d < bestD) {
-            bestD = d
-            best = Number(el.dataset.i)
-          }
-        })
-        if (best !== lastCentre) setCentre((lastCentre = best))
+      if (s.visible) {
+        const paused =
+          s.hover || s.focus || s.drag || s.tween || now < s.holdUntil || reduce.matches || !!dialog.current?.open
+        const target = paused ? 0 : SPEED
+        s.vel += (target - s.vel) * Math.min(1, dt * 5) // tăng / giảm tốc êm
+        if (!s.drag && Math.abs(s.fling) > 1) {
+          s.x += s.fling * dt
+          s.fling *= Math.pow(0.04, dt) // quán tính sau khi thả tay
+        }
+        if (!s.drag && !s.tween) s.x += s.vel * dt
+        s.x = wrap(s.x)
+        render()
       }
       raf = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(tick)
+    let raf = requestAnimationFrame(tick)
 
-    const io = new IntersectionObserver(([e]) => (p.visible = e.isIntersecting))
+    const io = new IntersectionObserver(([e]) => (s.visible = e.isIntersecting))
     io.observe(t)
 
-    // Kéo bằng chuột trên desktop (cảm ứng dùng cuộn gốc của trình duyệt)
-    let dragX: number | null = null
-    let startLeft = 0
-    const resumeLater = (ms: number) => (p.until = performance.now() + ms)
+    // Kéo bằng chuột hoặc vuốt ngang; vuốt dọc vẫn cuộn trang (touch-action: pan-y)
+    let startX = 0
+    let startPos = 0
+    let lastMoveX = 0
+    let lastMoveT = 0
+    let pid: number | null = null
     const down = (e: globalThis.PointerEvent) => {
-      p.hold = true
-      if (e.pointerType !== 'mouse' || e.button !== 0) return
-      dragX = e.clientX
-      startLeft = t.scrollLeft
+      if (e.button !== 0) return
+      pid = e.pointerId
+      startX = lastMoveX = e.clientX
+      lastMoveT = performance.now()
+      startPos = s.x
+      s.fling = 0
       delete t.dataset.dragged
     }
     const move = (e: globalThis.PointerEvent) => {
-      if (dragX === null) return
-      const dx = e.clientX - dragX
-      if (Math.abs(dx) > 5) {
+      if (pid !== e.pointerId) return
+      const dx = e.clientX - startX
+      if (!s.drag && Math.abs(dx) > 6) {
+        s.drag = true
         t.dataset.dragged = '1'
         t.classList.add('is-dragging')
+        t.setPointerCapture(e.pointerId)
       }
-      if (t.dataset.dragged) t.scrollLeft = startLeft - dx
+      if (!s.drag) return
+      const now = performance.now()
+      const v = -(e.clientX - lastMoveX) / Math.max(1, now - lastMoveT) // px/ms
+      s.fling = v * 1000
+      lastMoveX = e.clientX
+      lastMoveT = now
+      s.x = wrap(startPos - dx)
     }
-    const up = () => {
-      p.hold = false
-      dragX = null
-      t.classList.remove('is-dragging')
-      resumeLater(2500)
-      setTimeout(() => delete t.dataset.dragged, 0)
+    const up = (e: globalThis.PointerEvent) => {
+      if (pid !== e.pointerId) return
+      pid = null
+      if (s.drag) {
+        s.drag = false
+        t.classList.remove('is-dragging')
+        if (e.pointerType !== 'mouse') s.holdUntil = performance.now() + 1500
+        setTimeout(() => delete t.dataset.dragged, 0)
+      }
     }
-    const enter = (e: globalThis.PointerEvent) => e.pointerType === 'mouse' && (p.hover = true)
-    const leave = () => {
-      p.hover = false
-      resumeLater(800)
+    const enter = (e: globalThis.PointerEvent) => {
+      if (e.pointerType === 'mouse') s.hover = true
     }
-    const fin = () => (p.focus = true)
-    const fout = () => {
-      p.focus = false
-      resumeLater(1500)
+    const leave = (e: globalThis.PointerEvent) => {
+      if (e.pointerType === 'mouse') s.hover = false
     }
-    const wheel = () => resumeLater(2500)
-    t.addEventListener('scroll', onScroll, { passive: true })
+    // Chỉ cuộn ngang bằng trackpad mới tác động; cuộn dọc trang không làm dải khựng
+    const wheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
+      e.preventDefault()
+      s.x = wrap(s.x + e.deltaX)
+    }
+    // Trình duyệt có thể tự cuộn khung khi focus bằng Tab: trả về 0 và đưa thẻ vào giữa
+    const nativeScroll = () => {
+      if (t.scrollLeft !== 0) t.scrollLeft = 0
+    }
+    const fin = (e: FocusEvent) => {
+      s.focus = true
+      const cell = (e.target as HTMLElement).closest<HTMLElement>('.cert-cell')
+      if (cell) goTo(Number(cell.dataset.i))
+    }
+    const fout = () => (s.focus = false)
+
+    const animateBy = (dist: number) => {
+      const p = { v: 0 }
+      let prev = 0
+      s.tween = true
+      s.fling = 0
+      gsap.to(p, {
+        v: dist,
+        duration: 0.8,
+        ease: 'power3.inOut',
+        onUpdate: () => {
+          s.x = wrap(s.x + p.v - prev)
+          prev = p.v
+        },
+        onComplete: () => {
+          s.tween = false
+          s.holdUntil = performance.now() + 1200
+        },
+      })
+    }
+    const step = () => (certs.length > 1 ? centres[1] - centres[0] : 300)
+    const goTo = (i: number) => {
+      const mid = s.x + t.clientWidth / 2 - padLeft
+      let d = centres[i] - mid
+      d = ((d % loop) + loop * 1.5) % loop - loop / 2 // đường ngắn nhất
+      animateBy(d)
+    }
+    ctl.current.nudge = (dir: number) => animateBy(dir * step())
+    ctl.current.goTo = goTo
+
     t.addEventListener('pointerdown', down)
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', up)
+    t.addEventListener('pointermove', move)
+    t.addEventListener('pointerup', up)
+    t.addEventListener('pointercancel', up)
     t.addEventListener('pointerenter', enter)
     t.addEventListener('pointerleave', leave)
+    t.addEventListener('wheel', wheel, { passive: false })
+    t.addEventListener('scroll', nativeScroll)
     t.addEventListener('focusin', fin)
     t.addEventListener('focusout', fout)
-    t.addEventListener('wheel', wheel, { passive: true })
-    t.addEventListener('touchstart', wheel, { passive: true })
     return () => {
       cancelAnimationFrame(raf)
+      ro.disconnect()
       io.disconnect()
-      t.removeEventListener('scroll', onScroll)
       t.removeEventListener('pointerdown', down)
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', up)
+      t.removeEventListener('pointermove', move)
+      t.removeEventListener('pointerup', up)
+      t.removeEventListener('pointercancel', up)
       t.removeEventListener('pointerenter', enter)
       t.removeEventListener('pointerleave', leave)
+      t.removeEventListener('wheel', wheel)
+      t.removeEventListener('scroll', nativeScroll)
       t.removeEventListener('focusin', fin)
       t.removeEventListener('focusout', fout)
-      t.removeEventListener('wheel', wheel)
-      t.removeEventListener('touchstart', wheel)
     }
   }, [certs.length])
 
-  const cardStep = () => {
-    const el = track.current?.querySelector<HTMLElement>('.cert-cell')
-    return el ? el.offsetWidth + parseFloat(getComputedStyle(el.parentElement!).columnGap || '0') : 300
-  }
-  const slide = (dir: number) => {
-    const t = track.current
-    if (!t) return
-    pauseRef.current.until = performance.now() + 3000
-    t.scrollBy({ left: dir * cardStep(), behavior: 'smooth' })
-  }
-  const goTo = (i: number) => {
-    const t = track.current
-    const el = t?.querySelector<HTMLElement>(`.cert-cell[data-i="${i}"]`)
-    if (!t || !el) return
-    pauseRef.current.until = performance.now() + 4000
-    t.scrollTo({ left: el.offsetLeft - (t.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' })
-  }
-  void dialogOpen
+  const slide = (dir: number) => ctl.current.nudge(dir)
+  const goTo = (i: number) => ctl.current.goTo(i)
 
   const step = (dir: number) => setOpen((o) => (o === null ? o : (o + dir + certs.length) % certs.length))
   const onKey = (e: KeyboardEvent) => {
@@ -279,7 +327,7 @@ export function Certificates() {
       mm.add(MQ.full, () => {
         // Dải chứng chỉ trượt vào từ phía xa bên phải, các thẻ xoay dần về mặt phẳng
         gsap.fromTo(
-          '.cert-strip',
+          '.cert-fly',
           { x: 520, rotateY: -28, z: -500, opacity: 0 },
           {
             x: 0,
@@ -323,7 +371,7 @@ export function Certificates() {
       })
       mm.add(MQ.lite, () => {
         gsap.fromTo(
-          '.cert-strip',
+          '.cert-fly',
           { x: 160, opacity: 0 },
           { x: 0, opacity: 1, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.cert-rail', start: 'top 90%' } },
         )
@@ -358,8 +406,9 @@ export function Certificates() {
       </dl>
 
       <div className="cert-rail">
+        <div className="cert-fly">
         <div className="cert-track" ref={track}>
-          <ol className="cert-strip">
+          <ol className="cert-strip" ref={strip}>
             {[...certs, ...certs].map((c, k) => {
               const i = k % certs.length
               return (
@@ -377,6 +426,7 @@ export function Certificates() {
               )
             })}
           </ol>
+          </div>
         </div>
       </div>
 
