@@ -6,6 +6,7 @@ import { CVSections } from './sections'
 import { useLang, type Lang } from './i18n/lang'
 import LangToggle from './ui/LangToggle'
 import ScrollRail from './ui/ScrollRail'
+import Cursor from './ui/Cursor'
 
 export default function App() {
   const { lang, setLang } = useLang()
@@ -45,6 +46,7 @@ export default function App() {
       </main>
       <LangToggle onSwitch={switchLang} />
       <ScrollRail />
+      <Cursor />
     </>
   )
 }

@@ -1,0 +1,69 @@
+/* Ẩn con trỏ hệ thống khi con trỏ đốm sáng đang chạy (chỉ với chuột) */
+html.has-glow-cursor,
+html.has-glow-cursor * { cursor: none !important; }
+
+.glow-cursor { display: none; }
+html.has-glow-cursor .glow-cursor { display: block; }
+
+.glow-cursor-dust {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 998;
+  pointer-events: none;
+}
+.glow-cursor-core,
+.glow-cursor-halo {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 999;
+  pointer-events: none;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+html.glow-cursor-on .glow-cursor-core,
+html.glow-cursor-on .glow-cursor-halo { opacity: 1; }
+.glow-cursor-core span,
+.glow-cursor-halo span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+
+/* Lõi: đốm sáng trắng-vàng như một ngôi sao */
+.glow-cursor-core span {
+  width: 7px;
+  height: 7px;
+  background: radial-gradient(circle, #fff 35%, #ffe2b0 70%, rgba(245, 184, 107, 0));
+  box-shadow: 0 0 6px 1px rgba(255, 236, 200, 0.95), 0 0 16px 3px rgba(245, 184, 107, 0.55);
+  transition: scale 0.25s var(--ease-out);
+}
+
+/* Quầng sáng mềm trôi theo sau */
+.glow-cursor-halo span {
+  width: 46px;
+  height: 46px;
+  background: radial-gradient(circle, rgba(245, 184, 107, 0.32), rgba(127, 180, 255, 0.12) 55%, transparent 70%);
+  border: 1px solid transparent;
+  mix-blend-mode: screen;
+  transition: width 0.35s var(--ease-out), height 0.35s var(--ease-out), background 0.35s, border-color 0.35s, scale 0.2s var(--ease-out);
+}
+
+/* Rê vào link/nút: quầng nở thành vòng quỹ đạo, lõi nhỏ lại */
+html.glow-cursor-hover .glow-cursor-halo span {
+  width: 54px;
+  height: 54px;
+  background: radial-gradient(circle, rgba(245, 184, 107, 0.12), transparent 65%);
+  border-color: rgba(245, 184, 107, 0.7);
+  box-shadow: 0 0 18px rgba(245, 184, 107, 0.25), inset 0 0 12px rgba(127, 180, 255, 0.2);
+}
+html.glow-cursor-hover .glow-cursor-core span { scale: 0.7; }
+
+/* Nhấn chuột: co lại như một nhịp đập */
+html.glow-cursor-down .glow-cursor-halo span { scale: 0.75; }
+html.glow-cursor-down .glow-cursor-core span { scale: 1.6; }
