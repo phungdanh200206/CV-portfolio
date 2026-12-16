@@ -6,19 +6,15 @@ import { Projects } from './Projects'
 import { Experience } from './Experience'
 import { Contact } from './Contact'
 import { gsap, ScrollTrigger, useGSAP } from './motion'
+import { useCV } from '../i18n/useCV'
 
-const STOPS = [
-  { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'experience', label: 'Journey' },
-  { id: 'contact', label: 'Contact' },
-]
+const STOPS = ['about', 'skills', 'projects', 'experience', 'contact'] as const
 
 /** Toàn bộ phần CV sau Hero. App chỉ cần render <CVSections />. */
 export function CVSections() {
   const root = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(-1)
+  const { ui } = useCV()
 
   useGSAP(
     () => {
@@ -30,7 +26,7 @@ export function CVSections() {
       })
       STOPS.forEach((s, i) =>
         ScrollTrigger.create({
-          trigger: `#${s.id}`,
+          trigger: `#${s}`,
           start: 'top 55%',
           end: 'bottom 55%',
           onToggle: (self) => self.isActive && setActive(i),
@@ -56,16 +52,16 @@ export function CVSections() {
 
   return (
     <div className="cv" ref={root}>
-      <nav className={`journey${active >= 0 ? ' is-on' : ''}`} aria-label="Sections">
+      <nav className={`journey${active >= 0 ? ' is-on' : ''}`} aria-label={ui.sectionsAria}>
         <div className="journey-track" aria-hidden>
           <div className="journey-fill" />
         </div>
         <ol>
           {STOPS.map((s, i) => (
-            <li key={s.id} className={i === active ? 'is-active' : i < active ? 'is-past' : ''}>
-              <a href={`#${s.id}`}>
+            <li key={s} className={i === active ? 'is-active' : i < active ? 'is-past' : ''}>
+              <a href={`#${s}`}>
                 <span className="journey-dot" aria-hidden />
-                <span className="journey-label">{s.label}</span>
+                <span className="journey-label">{ui.nav[s]}</span>
               </a>
             </li>
           ))}

@@ -1,15 +1,15 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
-import { waypoints } from '../data/cv'
+import { useCV } from '../i18n/useCV'
 import { SectionHeader } from './SectionHeader'
 import { gsap, MQ, ScrollTrigger, useGSAP } from './motion'
 
 const DEPTH = 1400 // khoảng cách (px) giữa hai mốc trong đường hầm
 const RING_GAP = 320
-const KIND_LABEL = { work: 'Markets', education: 'Education', project: 'Project', award: 'Award', next: 'Next' }
 
 export function Experience() {
   const root = useRef<HTMLElement>(null)
   const [active, setActive] = useState(0)
+  const { waypoints, ui } = useCV()
   const n = waypoints.length
   const total = n * DEPTH
   const camEnd = total - 150
@@ -113,7 +113,7 @@ export function Experience() {
 
   return (
     <section className="cv-section experience" id="experience" ref={root} aria-labelledby="exp-title">
-      <SectionHeader index="04" kicker="Through the wormhole" title="Experience & journey" id="exp-title" />
+      <SectionHeader index="04" {...ui.heads.experience} id="exp-title" />
 
       <div className="wh-viewport">
         <div className="wh-scene" aria-hidden="false">
@@ -130,7 +130,7 @@ export function Experience() {
                 <li className={`wp-card kind-${w.kind}`} key={i}>
                   <p className="wp-meta">
                     <span className="wp-period">{w.period}</span>
-                    <span className="wp-kind">{KIND_LABEL[w.kind]}</span>
+                    <span className="wp-kind">{ui.kinds[w.kind]}</span>
                   </p>
                   <h3 className="wp-title">{w.title}</h3>
                   <p className="wp-org">{w.org}</p>
@@ -146,7 +146,7 @@ export function Experience() {
           </div>
         </div>
 
-        <nav className="wh-rail" aria-label="Journey timeline">
+        <nav className="wh-rail" aria-label={ui.timelineAria}>
           {waypoints.map((w, i) => (
             <button
               key={i}
