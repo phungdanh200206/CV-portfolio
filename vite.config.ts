@@ -1,8 +1,8 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// GitHub Pages phục vụ site tại /CV-portfolio/ (dev: http://localhost:5173/CV-portfolio/)
+// Đường dẫn tương đối: site chạy đúng dù repo tên gì (GitHub Pages phục vụ tại /<tên-repo>/).
 export default defineConfig({
-  base: '/CV-portfolio/',
+  base: './',
   plugins: [react()],
 })
